@@ -13,7 +13,12 @@
     "start:users": "cd services/users-service && yarn start",
     "start:rooms": "cd services/rooms-service && yarn start",
     "start:bookings": "cd services/bookings-service && yarn start",
-    "start:web": "cd web && yarn start"
+    "start:web": "cd web && yarn start",
+    "test": "yarn test:users && yarn test:rooms && yarn test:bookings",
+    "test:users": "yarn workspace users-service test",
+    "test:rooms": "yarn workspace rooms-service test",
+    "test:bookings": "yarn workspace bookings-service test",
+    "test:all": "yarn workspaces run test"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
