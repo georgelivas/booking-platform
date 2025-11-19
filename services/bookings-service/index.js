@@ -8,9 +8,9 @@ const PORT = 3003;
 app.use(cors());
 app.use(express.json());
 
-// Service URLs
-const USERS_SERVICE_URL = 'http://localhost:3001';
-const ROOMS_SERVICE_URL = 'http://localhost:3002';
+// Service URLs (use environment variables for Docker, fallback to localhost for local development)
+const USERS_SERVICE_URL = process.env.USERS_SERVICE_URL || 'http://localhost:3001';
+const ROOMS_SERVICE_URL = process.env.ROOMS_SERVICE_URL || 'http://localhost:3002';
 
 // Mock bookings database
 let bookings = [

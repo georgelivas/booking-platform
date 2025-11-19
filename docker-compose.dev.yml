@@ -1,0 +1,74 @@
+version: "3.8"
+
+services:
+  # Backend Services
+  bookings-service:
+    build:
+      context: .
+      dockerfile: ./services/bookings-service/Dockerfile.dev
+    ports:
+      - "3003:3003"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app/services/bookings-service
+    environment:
+      - NODE_ENV=development
+      - USERS_SERVICE_URL=http://users-service:3001
+      - ROOMS_SERVICE_URL=http://rooms-service:3002
+    networks:
+      - booking-platform-network
+
+  rooms-service:
+    build:
+      context: .
+      dockerfile: ./services/rooms-service/Dockerfile.dev
+    ports:
+      - "3002:3002"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app/services/rooms-service
+    environment:
+      - NODE_ENV=development
+    networks:
+      - booking-platform-network
+
+  users-service:
+    build:
+      context: .
+      dockerfile: ./services/users-service/Dockerfile.dev
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app/services/users-service
+    environment:
+      - NODE_ENV=development
+    networks:
+      - booking-platform-network
+
+  # Frontend Web App
+  web:
+    build:
+      context: .
+      dockerfile: ./web/Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app/web
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - bookings-service
+      - rooms-service
+      - users-service
+    networks:
+      - booking-platform-network
+
+networks:
+  booking-platform-network:
+    driver: bridge
