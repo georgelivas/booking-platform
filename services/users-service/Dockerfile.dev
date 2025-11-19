@@ -2,23 +2,14 @@ FROM node:18-alpine
 
 WORKDIR /app
 
-# Install yarn globally
-RUN corepack enable && corepack prepare yarn@1.22.22 --activate
+# Copy package files
+COPY package.json ./
 
-# Copy workspace root package files
-COPY package.json yarn.lock ./
-
-# Copy all workspace package.json files
-COPY web/package.json ./web/
-COPY services/bookings-service/package.json ./services/bookings-service/
-COPY services/rooms-service/package.json ./services/rooms-service/
-COPY services/users-service/package.json ./services/users-service/
-
-# Install all workspace dependencies
-RUN yarn install
+# Install dependencies
+RUN npm install
 
 # Install nodemon globally for hot reload
-RUN yarn global add nodemon
+RUN npm install -g nodemon
 
 # Copy source code
 COPY . .
@@ -27,5 +18,4 @@ COPY . .
 EXPOSE 3001
 
 # Start with nodemon for hot reload
-WORKDIR /app/services/users-service
 CMD ["nodemon", "index.js"]

@@ -98,6 +98,8 @@ app.get('/bookings/:id', async (req, res) => {
 app.post('/bookings', async (req, res) => {
   const { userId, roomId, checkIn, checkOut, guests } = req.body;
 
+  console.log('hello')
+
   // Validate required fields
   if (!userId || !roomId || !checkIn || !checkOut || !guests) {
     return res.status(400).json({ error: 'Missing required fields' });

@@ -1,0 +1,73 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: booking-platform
+
+build:
+  local:
+    push: false
+    useBuildkit: true
+    concurrency: 0
+  artifacts:
+    - image: users-service
+      context: services/users-service
+      docker:
+        dockerfile: Dockerfile.dev
+      sync:
+        manual:
+          - src: "**/*.js"
+            dest: .
+
+    - image: rooms-service
+      context: services/rooms-service
+      docker:
+        dockerfile: Dockerfile.dev
+      sync:
+        manual:
+          - src: "**/*.js"
+            dest: .
+
+    - image: bookings-service
+      context: services/bookings-service
+      docker:
+        dockerfile: Dockerfile.dev
+      sync:
+        manual:
+          - src: "**/*.js"
+            dest: .
+
+    - image: web
+      context: web
+      docker:
+        dockerfile: Dockerfile.dev
+      sync:
+        manual:
+          - src: "**/*"
+            dest: .
+
+manifests:
+  rawYaml:
+    - k8s/*.yaml
+
+deploy:
+  kubectl: {}
+  logs:
+    prefix: auto
+
+portForward:
+  - resourceType: service
+    resourceName: web
+    port: 3000
+    localPort: 3000
+  - resourceType: service
+    resourceName: users-service
+    port: 3001
+    localPort: 3001
+  - resourceType: service
+    resourceName: rooms-service
+    port: 3002
+    localPort: 3002
+  - resourceType: service
+    resourceName: bookings-service
+    port: 3003
+    localPort: 3003

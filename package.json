@@ -8,6 +8,7 @@
     "services/*"
   ],
   "scripts": {
+    "dev": "skaffold dev --trigger=notify",
     "start": "concurrently \"yarn start:users\" \"yarn start:rooms\" \"yarn start:bookings\" \"yarn start:web\"",
     "start:users": "cd services/users-service && yarn start",
     "start:rooms": "cd services/rooms-service && yarn start",
