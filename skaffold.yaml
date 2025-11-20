@@ -71,3 +71,103 @@ portForward:
     resourceName: bookings-service
     port: 3003
     localPort: 3003
+
+# Production Profile
+profiles:
+  - name: prod
+    build:
+      local:
+        push: true # Enable push for production (to registry)
+        useBuildkit: true
+        concurrency: 4 # Build images in parallel for faster builds
+      artifacts:
+        - image: users-service
+          context: services/users-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: rooms-service
+          context: services/rooms-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: bookings-service
+          context: services/bookings-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: web
+          context: web
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+    manifests:
+      rawYaml:
+        - k8s/prod/*.yaml
+
+    deploy:
+      kubectl:
+        flags:
+          global:
+            - --namespace=booking-platform-prod
+      statusCheckDeadlineSeconds: 300 # 5 minutes for deployment to stabilize
+
+    # Disable port forwarding in production
+    portForward: []
+
+  # Local Production Testing Profile (for Docker Desktop, Minikube, Kind)
+  - name: prod-local
+    build:
+      local:
+        push: false # Don't push - local k8s can access Docker images directly
+        useBuildkit: true
+        concurrency: 4
+      artifacts:
+        - image: users-service
+          context: services/users-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: rooms-service
+          context: services/rooms-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: bookings-service
+          context: services/bookings-service
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+        - image: web
+          context: web
+          docker:
+            dockerfile: Dockerfile.prod
+            buildArgs:
+              NODE_ENV: production
+
+    manifests:
+      rawYaml:
+        - k8s/prod/*.yaml
+
+    deploy:
+      kubectl:
+        flags:
+          global:
+            - --namespace=booking-platform-prod
+      statusCheckDeadlineSeconds: 300
+
+    portForward: []
