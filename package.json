@@ -18,7 +18,11 @@
     "test:users": "yarn workspace users-service test",
     "test:rooms": "yarn workspace rooms-service test",
     "test:bookings": "yarn workspace bookings-service test",
-    "test:all": "yarn workspaces run test"
+    "test:all": "yarn workspaces run test",
+    "build:prod": "./build-prod.sh",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up",
+    "docker:prod:build": "docker-compose -f docker-compose.prod.yml up --build",
+    "docker:prod:down": "docker-compose -f docker-compose.prod.yml down"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"

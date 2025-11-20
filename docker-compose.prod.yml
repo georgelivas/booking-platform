@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  users-service:
+    image: users-service:latest
+    build:
+      context: ./services/users-service
+      dockerfile: Dockerfile.prod
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/users', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  rooms-service:
+    image: rooms-service:latest
+    build:
+      context: ./services/rooms-service
+      dockerfile: Dockerfile.prod
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3002/rooms', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  bookings-service:
+    image: bookings-service:latest
+    build:
+      context: ./services/bookings-service
+      dockerfile: Dockerfile.prod
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - USERS_SERVICE_URL=http://users-service:3001
+      - ROOMS_SERVICE_URL=http://rooms-service:3002
+    depends_on:
+      users-service:
+        condition: service_healthy
+      rooms-service:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3003/bookings', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  web:
+    image: web:latest
+    build:
+      context: ./web
+      dockerfile: Dockerfile.prod
+    ports:
+      - "3000:3000"
+    depends_on:
+      - users-service
+      - rooms-service
+      - bookings-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  default:
+    name: booking-platform-prod

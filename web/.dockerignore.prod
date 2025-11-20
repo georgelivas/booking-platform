@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+npm-debug.log
+
+# Development files
+Dockerfile.dev
+
+# Build output (will be generated during build)
+dist
+build
+
+# Tests
+__tests__
+*.test.js
+*.test.jsx
+*.spec.js
+*.spec.jsx
+coverage
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+.env.development
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+.cache
+.vite
+.eslintcache
